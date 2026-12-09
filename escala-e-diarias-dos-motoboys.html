@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Escala e Diárias dos Motoboys</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #eef0f3;
+        --panel: #ffffff;
+        --panel-2: #e4e8ed;
+        --ink: #131920;
+        --ink-soft: #4c5866;
+        --line: #d3d9e0;
+        --accent: #e86a00;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdeeda;
+        --green: #0d7a4a;
+        --green-soft: #e0f3e9;
+        --track: #d9dee5;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1216;
+          --panel: #171d24;
+          --panel-2: #1f2730;
+          --ink: #eef2f6;
+          --ink-soft: #9fb0bf;
+          --line: #2b3641;
+          --accent: #ff8a1e;
+          --accent-ink: #1a1206;
+          --accent-soft: #33220e;
+          --green: #3ecf8e;
+          --green-soft: #123527;
+          --track: #2b3641;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, sans-serif;
+        line-height: 1.45;
+      }
+      main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
+      h1, h2 { font-family: "Archivo", system-ui, sans-serif; line-height: 1.08; margin: 0; }
+      h1 { font-size: clamp(1.9rem, 6vw, 3.1rem); font-weight: 900; letter-spacing: -0.01em; }
+      h2 { font-size: clamp(1.25rem, 3.5vw, 1.6rem); font-weight: 800; margin-bottom: 6px; }
+      .lede { color: var(--ink-soft); font-size: 1.02rem; margin: 10px 0 0; max-width: 60ch; }
+      section { margin-top: 34px; }
+      .section-sub { color: var(--ink-soft); margin: 0 0 14px; font-size: 0.95rem; }
+
+      /* ---------- Shift cards ---------- */
+      .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+      }
+      .card .days { font-weight: 800; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+      .card .hours-big { font-family: "Archivo", sans-serif; font-weight: 900; font-size: 1.55rem; margin: 6px 0 2px; }
+      .card .price { font-family: "Archivo", sans-serif; font-weight: 900; font-size: 2rem; color: var(--ink); }
+      .card .price small { font-size: 0.95rem; font-weight: 700; color: var(--ink-soft); }
+      .card .meta { color: var(--ink-soft); font-size: 0.92rem; margin-top: 6px; }
+      .pill {
+        display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px;
+        background: var(--green-soft); color: var(--green); font-weight: 700; font-size: 0.82rem;
+      }
+
+      /* ---------- Timeline ---------- */
+      .timeline-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-top: 12px; }
+      .tl-row { display: grid; grid-template-columns: 118px 1fr; gap: 12px; align-items: center; margin-top: 14px; }
+      .tl-row:first-of-type { margin-top: 6px; }
+      .tl-label { font-weight: 700; font-size: 0.9rem; }
+      .tl-label span { display: block; color: var(--ink-soft); font-weight: 600; font-size: 0.8rem; }
+      .tl-track { position: relative; height: 34px; background: var(--track); border-radius: 8px; overflow: hidden; }
+      .tl-block { position: absolute; top: 0; bottom: 0; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.82rem; white-space: nowrap; }
+      .tl-block.b2 { background: var(--ink); color: var(--bg); }
+      .tl-scale { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 0.75rem; font-weight: 600; margin-top: 6px; padding-left: 130px; }
+      @media (max-width: 560px) {
+        .tl-row { grid-template-columns: 86px 1fr; }
+        .tl-scale { padding-left: 98px; }
+        .tl-block { font-size: 0.72rem; }
+      }
+      .verdict {
+        margin-top: 14px; background: var(--green-soft); color: var(--green);
+        border-radius: 10px; padding: 12px 14px; font-weight: 700; font-size: 0.98rem;
+      }
+      .verdict strong { font-weight: 900; }
+
+      /* ---------- Week builder ---------- */
+      .week { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+      .day-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 16px; border-top: 1px solid var(--line); }
+      .day-row:first-child { border-top: none; }
+      .day-row.closed { opacity: 0.55; }
+      .day-name { font-weight: 800; width: 108px; flex: none; }
+      .day-name span { display: block; font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); }
+      .seg { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 220px; }
+      .seg button {
+        flex: 1 1 auto; min-height: 38px; padding: 6px 10px; border-radius: 9px;
+        border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+        font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .seg button:focus-visible, .cal-day:focus-visible, .nav-btn:focus-visible, .reset-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .day-value { font-weight: 900; font-size: 1.05rem; width: 86px; text-align: right; flex: none; }
+      .day-value small { display: block; font-weight: 600; font-size: 0.78rem; color: var(--ink-soft); }
+      @media (max-width: 560px) {
+        .day-name { width: 84px; }
+        .day-value { width: 100%; text-align: left; }
+      }
+
+      .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+      @media (max-width: 720px) { .totals { grid-template-columns: 1fr; } }
+      .total-box { background: var(--ink); color: var(--bg); border-radius: var(--radius); padding: 16px 18px; }
+      .total-box .t-label { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+      .total-box .t-value { font-family: "Archivo", sans-serif; font-weight: 900; font-size: 1.9rem; margin-top: 2px; }
+      .total-box .t-sub { font-size: 0.88rem; opacity: 0.8; }
+      .total-box.hl { background: var(--accent); color: var(--accent-ink); }
+      .total-box.hl .t-label, .total-box.hl .t-sub { opacity: 0.85; }
+
+      /* ---------- Calendar ---------- */
+      .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+      .cal-title { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 1.2rem; text-transform: capitalize; }
+      .cal-nav { display: flex; gap: 8px; align-items: center; }
+      .nav-btn, .reset-btn {
+        min-height: 38px; padding: 6px 14px; border-radius: 9px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      }
+      .cal { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+      .cal-week-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; }
+      .cal-week-head span { text-align: center; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 0; }
+      .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+      .cal-day {
+        min-width: 0; overflow: hidden;
+        min-height: 62px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--panel-2); color: var(--ink); font: inherit; cursor: pointer;
+        display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+        padding: 7px 8px; text-align: left;
+      }
+      .cal-day .d-num { font-weight: 800; font-size: 0.92rem; }
+      .cal-day .d-info { font-size: 0.7rem; font-weight: 700; line-height: 1.25; color: var(--ink-soft); overflow-wrap: anywhere; }
+      .cal-day.working { background: var(--accent-soft); border-color: var(--accent); }
+      .cal-day.working .d-info { color: var(--accent); }
+      .cal-day.full-day { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .cal-day.full-day .d-info { color: var(--accent-ink); opacity: 0.9; }
+      .cal-day.other-month { opacity: 0.35; cursor: default; }
+      .cal-day.monday { opacity: 0.45; cursor: default; }
+      .cal-day.today .d-num { text-decoration: underline; text-underline-offset: 3px; }
+      @media (max-width: 560px) {
+        .cal-day { min-height: 54px; padding: 5px 6px; }
+        .cal-day .d-info { font-size: 0.6rem; }
+      }
+      .cal-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; color: var(--ink-soft); font-size: 0.85rem; font-weight: 600; }
+      .cal-legend b { color: var(--ink); }
+      .foot-note { color: var(--ink-soft); font-size: 0.88rem; margin-top: 26px; }
+      /* ---------- Bairros e taxas ---------- */
+      .faixas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+      @media (max-width: 860px) { .faixas { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 520px) { .faixas { grid-template-columns: repeat(2, 1fr); } }
+      .faixa { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px; text-align: left; }
+      .faixa .f-dist { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); line-height: 1.3; }
+      .faixa .f-price { font-weight: 900; font-size: 1.65rem; line-height: 1.1; margin: 4px 0 2px; color: var(--ink); }
+      .faixa .f-count { font-size: 0.82rem; color: var(--ink-soft); font-weight: 600; }
+      .faixa.hl-faixa { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .faixa.hl-faixa .f-dist, .faixa.hl-faixa .f-count { color: var(--accent-ink); opacity: 0.9; }
+      .faixa.hl-faixa .f-price { color: var(--accent-ink); }
+      .origin-note { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 16px; line-height: 1.5; }
+      .origin-note strong { color: var(--ink); }
+      .bairros-controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+      .search-wrap { position: relative; }
+      .search-input { width: 100%; min-height: 48px; padding: 10px 14px 10px 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: 1rem; }
+      .search-input::placeholder { color: var(--ink-soft); }
+      .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); font-size: 1.1rem; pointer-events: none; line-height: 1; }
+      .filter-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .filter-label { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); width: 58px; flex: none; }
+      @media (max-width: 560px) { .filter-label { width: 100%; } }
+      .pill-btn { min-height: 36px; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
+      .pill-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .pill-btn:focus-visible, .search-input:focus-visible, .b-row a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .b-count { font-size: 0.9rem; font-weight: 700; color: var(--ink-soft); margin: 4px 0 10px; }
+      .b-count strong { color: var(--ink); }
+      .b-list { display: flex; flex-direction: column; gap: 8px; }
+      .b-row { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+      .b-row.no-dist { opacity: 0.72; }
+      .b-main { flex: 1 1 180px; min-width: 0; }
+      .b-name { font-weight: 800; font-size: 0.98rem; line-height: 1.25; overflow-wrap: anywhere; }
+      .b-city { font-size: 0.83rem; color: var(--ink-soft); font-weight: 600; margin-top: 1px; }
+      .b-dist { font-weight: 800; font-size: 0.95rem; white-space: nowrap; text-align: right; }
+      .b-dist small { display: block; font-weight: 600; font-size: 0.75rem; color: var(--ink-soft); }
+      .b-taxa { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; padding: 6px 10px; border-radius: 999px; font-weight: 900; font-size: 0.95rem; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+      .b-taxa.t5 { background: #e0f3e9; color: #0d7a4a; }
+      .b-taxa.t6 { background: #e6f0e0; color: #2f6b1a; }
+      .b-taxa.t7 { background: #fdf0d5; color: #7a5a00; }
+      .b-taxa.t8 { background: #fdeeda; color: #9a4a00; }
+      .b-taxa.t9 { background: var(--accent); color: var(--accent-ink); }
+      .b-taxa.none { background: var(--panel-2); color: var(--ink-soft); font-weight: 700; font-size: 0.82rem; }
+      @media (prefers-color-scheme: dark) {
+        .b-taxa.t5 { background: #123527; color: #3ecf8e; }
+        .b-taxa.t6 { background: #1e3318; color: #8fd07a; }
+        .b-taxa.t7 { background: #332a0e; color: #f0c94a; }
+        .b-taxa.t8 { background: #33220e; color: #ff8a1e; }
+      }
+      .b-link { font-weight: 700; font-size: 0.88rem; color: var(--accent); text-decoration: none; white-space: nowrap; padding: 6px 4px; }
+      .b-link:hover { text-decoration: underline; }
+      .b-empty { text-align: center; padding: 28px 16px; color: var(--ink-soft); font-weight: 600; background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; }
+      @media (max-width: 560px) {
+        .b-row { align-items: flex-start; }
+        .b-dist { text-align: left; }
+        .b-actions { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: space-between; }
+      }
+      @media (min-width: 561px) {
+        .b-actions { display: contents; }
+      }
+
+      /* ---------- Abas ---------- */
+      .tabs { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin-top: 20px; position: sticky; top: 10px; z-index: 20; }
+      .tab-btn { flex: 1 1 0; min-height: 44px; padding: 8px 6px; border: none; border-radius: 999px; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 800; font-size: 0.92rem; cursor: pointer; line-height: 1.2; }
+      .tab-btn[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+      .tab-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      @media (max-width: 560px) { .tab-btn { font-size: 0.8rem; padding: 8px 4px; } }
+      .tab-panel[hidden] { display: none; }
+      .tab-panel > section:first-child { margin-top: 26px; }
+
+      /* ---------- Simulador de entregas do dia ---------- */
+      .sim-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+      .sim-card + .sim-card { margin-top: 12px; }
+      .sim-step { font-weight: 800; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; }
+      .sim-title { font-weight: 800; font-size: 1.05rem; margin: 0 0 10px; }
+      .sim-hint { color: var(--ink-soft); font-size: 0.9rem; margin: 0 0 12px; }
+      .sim-turnos { display: flex; flex-wrap: wrap; gap: 6px; }
+      .sim-turnos button { flex: 1 1 140px; min-height: 48px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+      .sim-turnos button small { display: block; font-weight: 800; font-size: 0.95rem; }
+      .sim-turnos button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .sim-turnos button:focus-visible, .sim-add:focus-visible, .sim-clear:focus-visible, .qty-btn:focus-visible, .sim-remove:focus-visible, .quick-btn:focus-visible, .sim-select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .sim-add-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+      .sim-select { flex: 1 1 240px; min-height: 48px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: 0.95rem; width: 100%; }
+      .qty-ctrl { display: flex; align-items: center; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); flex: none; }
+      .qty-btn { width: 44px; min-height: 48px; border: none; background: var(--panel-2); color: var(--ink); font: inherit; font-weight: 900; font-size: 1.15rem; cursor: pointer; }
+      .qty-val { min-width: 40px; text-align: center; font-weight: 900; font-size: 1.05rem; }
+      .sim-add { min-height: 48px; padding: 10px 20px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 800; font-size: 0.95rem; cursor: pointer; flex: none; }
+      .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .quick-btn { min-height: 40px; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); font: inherit; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
+      .sim-list { display: flex; flex-direction: column; gap: 8px; }
+      .sim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel-2); border-radius: 10px; padding: 10px 12px; }
+      .sim-row .s-main { flex: 1 1 170px; min-width: 0; }
+      .sim-row .s-name { font-weight: 800; font-size: 0.95rem; line-height: 1.25; overflow-wrap: anywhere; }
+      .sim-row .s-meta { font-size: 0.82rem; color: var(--ink-soft); font-weight: 600; }
+      .sim-row .qty-ctrl { background: var(--panel); }
+      .sim-row .qty-btn { min-height: 40px; width: 38px; }
+      .sim-row .s-total { font-weight: 900; font-size: 1rem; white-space: nowrap; min-width: 74px; text-align: right; }
+      .sim-remove { min-height: 40px; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; flex: none; }
+      .sim-empty { text-align: center; padding: 24px 14px; color: var(--ink-soft); font-weight: 600; border: 1px dashed var(--line); border-radius: 10px; font-size: 0.92rem; }
+      .sim-breakdown { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; color: var(--ink-soft); font-size: 0.88rem; font-weight: 600; }
+      .sim-breakdown b { color: var(--ink); }
+      .sim-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+      .sim-clear { min-height: 42px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+      .sim-detail { color: var(--ink-soft); font-size: 0.92rem; margin-top: 12px; line-height: 1.55; }
+      .sim-detail strong { color: var(--ink); }
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Escala e diárias dos motoboys</h1>
+        <p class="lede">Como fica o pagamento por dia trabalhado: meio período durante a semana e dia inteiro no fim de semana. Monte a sua semana, simule o mês no calendário, consulte os bairros atendidos com distância e taxa de entrega e simule as entregas de um dia para saber quanto vai receber.</p>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Abas do site">
+        <button type="button" class="tab-btn" role="tab" id="tab-escala" aria-controls="panel-escala" aria-selected="true" data-tab="panel-escala">Escala e diárias</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-bairros" aria-controls="panel-bairros" aria-selected="false" data-tab="panel-bairros" tabindex="-1">Bairros e taxas</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-entregas" aria-controls="panel-entregas" aria-selected="false" data-tab="panel-entregas" tabindex="-1">Entregas do dia</button>
+      </nav>
+
+      <div class="tab-panel" id="panel-escala" role="tabpanel" aria-labelledby="tab-escala">
+      <section aria-labelledby="h-escala">
+        <h2 id="h-escala">A escala</h2>
+        <p class="section-sub">A escala cobre de terça a domingo. De terça a sexta o motoboy faz um dos dois turnos; sábado e domingo é o dia inteiro.</p>
+        <div class="cards">
+          <article class="card">
+            <div class="days">Terça a sexta · turno 1</div>
+            <div class="hours-big">13h às 18h</div>
+            <div class="price">R$ 50<small> / dia</small></div>
+            <p class="meta">Meio período · 5 horas de trabalho</p>
+            <span class="pill">R$ 10,00 por hora</span>
+          </article>
+          <article class="card">
+            <div class="days">Terça a sexta · turno 2</div>
+            <div class="hours-big">18h às 23h</div>
+            <div class="price">R$ 50<small> / dia</small></div>
+            <p class="meta">Meio período · 5 horas de trabalho</p>
+            <span class="pill">R$ 10,00 por hora</span>
+          </article>
+          <article class="card">
+            <div class="days">Sábado e domingo</div>
+            <div class="hours-big">13h às 23h</div>
+            <div class="price">R$ 100<small> / dia</small></div>
+            <p class="meta">Dia inteiro · 10 horas de trabalho</p>
+            <span class="pill">R$ 10,00 por hora</span>
+          </article>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="tl-row">
+            <div class="tl-label">Turno 1<span>ter a sex</span></div>
+            <div class="tl-track"><div class="tl-block" style="left:0;width:50%">13h–18h · 5h</div></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">Turno 2<span>ter a sex</span></div>
+            <div class="tl-track"><div class="tl-block b2" style="left:50%;width:50%">18h–23h · 5h</div></div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-label">Fim de semana<span>sáb e dom</span></div>
+            <div class="tl-track"><div class="tl-block" style="left:0;width:100%">13h–23h · 10h</div></div>
+          </div>
+          <div class="tl-scale"><span>13h</span><span>18h</span><span>23h</span></div>
+          <p class="verdict">Os dois turnos têm a <strong>mesma carga horária: 5 horas cada um</strong> — por isso a diária é igual, R$ 50. No sábado e no domingo o período é o dia inteiro, das 13h às 23h (10h), e a diária é R$ 100.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-semana">
+        <h2 id="h-semana">Monte sua semana</h2>
+        <p class="section-sub">Toque nos turnos de cada dia para montar a escala. O total da semana e a média do mês atualizam na hora.</p>
+        <div class="week" id="weekBuilder"></div>
+        <div class="totals">
+          <div class="total-box">
+            <div class="t-label">Total da semana</div>
+            <div class="t-value" id="weekTotal">R$ 0,00</div>
+            <div class="t-sub" id="weekDays">0 dias trabalhados</div>
+          </div>
+          <div class="total-box">
+            <div class="t-label">Horas na semana</div>
+            <div class="t-value" id="weekHours">0h</div>
+            <div class="t-sub">R$ 10,00 por hora em qualquer turno</div>
+          </div>
+          <div class="total-box hl">
+            <div class="t-label">Média por mês</div>
+            <div class="t-value" id="monthAvg">R$ 0,00</div>
+            <div class="t-sub">Semana × 52 semanas ÷ 12 meses</div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-mes">
+        <h2 id="h-mes">Simule no calendário</h2>
+        <p class="section-sub">O calendário já vem preenchido com a semana montada acima. Toque em um dia para trocar o turno ou marcar folga — bom para descontar faltas e feriados e ver o mês real.</p>
+        <div class="cal-head">
+          <div class="cal-title" id="calTitle">—</div>
+          <div class="cal-nav">
+            <button class="nav-btn" id="prevMonth" type="button" aria-label="Mês anterior">← Mês anterior</button>
+            <button class="nav-btn" id="nextMonth" type="button" aria-label="Próximo mês">Próximo mês →</button>
+            <button class="reset-btn" id="resetCal" type="button">Restaurar escala</button>
+          </div>
+        </div>
+        <div class="cal">
+          <div class="cal-week-head" aria-hidden="true">
+            <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span><b>Toque no dia</b> para alternar: folga → turno 13h–18h → turno 18h–23h</span>
+            <span>Segunda não faz parte desta escala</span>
+          </div>
+        </div>
+        <div class="totals">
+          <div class="total-box hl">
+            <div class="t-label">Total do mês</div>
+            <div class="t-value" id="calTotal">R$ 0,00</div>
+            <div class="t-sub" id="calMonthName">—</div>
+          </div>
+          <div class="total-box">
+            <div class="t-label">Dias trabalhados</div>
+            <div class="t-value" id="calDays">0</div>
+            <div class="t-sub" id="calDaysSub">—</div>
+          </div>
+          <div class="total-box">
+            <div class="t-label">Horas no mês</div>
+            <div class="t-value" id="calHours">0h</div>
+            <div class="t-sub">Soma de todos os turnos do mês</div>
+          </div>
+        </div>
+        <p class="foot-note">Esta simulação considera somente o valor das diárias. Para somar também as taxas das entregas, use a aba “Entregas do dia”.</p>
+      </section>
+      </div>
+
+      <div class="tab-panel" id="panel-bairros" role="tabpanel" aria-labelledby="tab-bairros" hidden>
+      <section aria-labelledby="h-bairros">
+        <h2 id="h-bairros">Bairros e taxas de entrega</h2>
+        <p class="section-sub">Taxa cobrada por entrega conforme a distância da loja até o bairro. Busque pelo nome, filtre por cidade ou por valor e toque em “Ver trajeto” para abrir a rota no Google Maps.</p>
+
+        <div class="faixas" aria-label="Faixas de taxa por distância">
+          <div class="faixa"><div class="f-dist">Até 2,0 km</div><div class="f-price">R$ 5,00</div><div class="f-count">23 bairros</div></div>
+          <div class="faixa"><div class="f-dist">2,1 a 3,5 km</div><div class="f-price">R$ 6,00</div><div class="f-count">27 bairros</div></div>
+          <div class="faixa"><div class="f-dist">3,6 a 4,0 km</div><div class="f-price">R$ 7,00</div><div class="f-count">11 bairros</div></div>
+          <div class="faixa"><div class="f-dist">4,1 a 4,5 km</div><div class="f-price">R$ 8,00</div><div class="f-count">14 bairros</div></div>
+          <div class="faixa hl-faixa"><div class="f-dist">Acima de 4,5 km</div><div class="f-price">R$ 9,00</div><div class="f-count">110 bairros</div></div>
+        </div>
+
+        <p class="origin-note">Saída de todas as entregas: <strong>Av. Giuliano Cecchettini, 583, Vila Bela, Franco da Rocha - SP</strong>. Distâncias pela rota mais curta de moto no Google Maps, consultadas em <strong>09/12/2026</strong>. Lista com <strong>211 bairros</strong> de Franco da Rocha e Francisco Morato, ordenada do mais perto para o mais longe.</p>
+
+        <div class="bairros-controls">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input class="search-input" id="bairroSearch" type="search" placeholder="Buscar bairro… ex.: Vila Bela, Jardim, Centro" aria-label="Buscar bairro pelo nome" autocomplete="off" />
+          </div>
+          <div class="filter-group" role="group" aria-label="Filtrar por cidade">
+            <span class="filter-label">Cidade</span>
+            <button type="button" class="pill-btn city-filter" data-city="all" aria-pressed="true">Todas</button>
+            <button type="button" class="pill-btn city-filter" data-city="Franco da Rocha" aria-pressed="false">Franco da Rocha</button>
+            <button type="button" class="pill-btn city-filter" data-city="Francisco Morato" aria-pressed="false">Francisco Morato</button>
+          </div>
+          <div class="filter-group" role="group" aria-label="Filtrar por taxa">
+            <span class="filter-label">Taxa</span>
+            <button type="button" class="pill-btn taxa-filter" data-taxa="all" aria-pressed="true">Todas</button>
+            <button type="button" class="pill-btn taxa-filter" data-taxa="5" aria-pressed="false">R$ 5</button>
+            <button type="button" class="pill-btn taxa-filter" data-taxa="6" aria-pressed="false">R$ 6</button>
+            <button type="button" class="pill-btn taxa-filter" data-taxa="7" aria-pressed="false">R$ 7</button>
+            <button type="button" class="pill-btn taxa-filter" data-taxa="8" aria-pressed="false">R$ 8</button>
+            <button type="button" class="pill-btn taxa-filter" data-taxa="9" aria-pressed="false">R$ 9</button>
+            <button type="button" class="pill-btn taxa-filter" data-taxa="none" aria-pressed="false">Sem taxa</button>
+          </div>
+        </div>
+
+        <p class="b-count" id="bairroCount" aria-live="polite"></p>
+        <div class="b-list" id="bairroList"></div>
+        <p class="foot-note">26 bairros aparecem como “sem distância/taxa”: o Google Maps não os localiza como bairro na cidade indicada e a planilha original também não tinha valor para eles — por isso nenhum valor foi inventado. Fonte: planilha Entregas_por_bairro (rota mais curta), Google Maps, 09/12/2026.</p>
+      </section>
+      </div>
+
+      <div class="tab-panel" id="panel-entregas" role="tabpanel" aria-labelledby="tab-entregas" hidden>
+      <section aria-labelledby="h-entregas">
+        <h2 id="h-entregas">Simule as entregas do dia</h2>
+        <p class="section-sub">Escolha o turno do dia, lance cada entrega pelo bairro de destino e veja na hora quanto dá para receber: a diária do turno mais a soma das taxas de entrega.</p>
+
+        <div class="sim-card">
+          <p class="sim-step">Passo 1</p>
+          <p class="sim-title">Qual é o turno de hoje?</p>
+          <div class="sim-turnos" role="group" aria-label="Turno do dia" id="simTurnos">
+            <button type="button" data-diaria="0" data-turno="Folga" aria-pressed="false">Folga<small>R$ 0,00</small></button>
+            <button type="button" data-diaria="50" data-turno="13h–18h" aria-pressed="false">13h–18h · meio período<small>R$ 50,00</small></button>
+            <button type="button" data-diaria="50" data-turno="18h–23h" aria-pressed="false">18h–23h · meio período<small>R$ 50,00</small></button>
+            <button type="button" data-diaria="100" data-turno="13h–23h" aria-pressed="false">13h–23h · dia inteiro<small>R$ 100,00</small></button>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <p class="sim-step">Passo 2</p>
+          <p class="sim-title">Adicione as entregas feitas</p>
+          <p class="sim-hint">Busque o bairro para filtrar a lista, confira a taxa, ajuste a quantidade e toque em “Adicionar”. Fez várias entregas no mesmo bairro? É só aumentar a quantidade na lista abaixo.</p>
+          <div class="search-wrap" style="margin-bottom:8px">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input class="search-input" id="simSearch" type="search" placeholder="Buscar bairro… ex.: Vila Bela, Centro, Jardim" aria-label="Buscar bairro para adicionar entrega" autocomplete="off" />
+          </div>
+          <div class="sim-add-row">
+            <select class="sim-select" id="simSelect" aria-label="Bairro da entrega"></select>
+            <div class="qty-ctrl" aria-label="Quantidade de entregas neste bairro">
+              <button type="button" class="qty-btn" id="simQtyMinus" aria-label="Diminuir quantidade">−</button>
+              <span class="qty-val" id="simQtyVal" aria-live="polite">1</span>
+              <button type="button" class="qty-btn" id="simQtyPlus" aria-label="Aumentar quantidade">+</button>
+            </div>
+            <button type="button" class="sim-add" id="simAdd">Adicionar</button>
+          </div>
+          <p class="sim-hint" style="margin:14px 0 6px">Não lembra o bairro? Lance direto pela taxa — cada toque adiciona 1 entrega:</p>
+          <div class="quick-row" role="group" aria-label="Adicionar entrega direto pela taxa">
+            <button type="button" class="quick-btn" data-quick-taxa="5">+ 1 entrega de R$ 5</button>
+            <button type="button" class="quick-btn" data-quick-taxa="6">+ 1 entrega de R$ 6</button>
+            <button type="button" class="quick-btn" data-quick-taxa="7">+ 1 entrega de R$ 7</button>
+            <button type="button" class="quick-btn" data-quick-taxa="8">+ 1 entrega de R$ 8</button>
+            <button type="button" class="quick-btn" data-quick-taxa="9">+ 1 entrega de R$ 9</button>
+          </div>
+        </div>
+
+        <div class="sim-card">
+          <p class="sim-step">Passo 3</p>
+          <p class="sim-title">Entregas lançadas</p>
+          <div class="sim-list" id="simList"></div>
+          <div class="sim-empty" id="simEmpty">Nenhuma entrega lançada ainda. Adicione a primeira entrega no passo 2 para ver o total do dia.</div>
+          <div class="sim-actions">
+            <button type="button" class="sim-clear" id="simClear">Limpar entregas do dia</button>
+          </div>
+        </div>
+
+        <div class="totals">
+          <div class="total-box">
+            <div class="t-label">Diária do turno</div>
+            <div class="t-value" id="simDiariaTotal">R$ 0,00</div>
+            <div class="t-sub" id="simDiariaSub">Nenhum turno escolhido</div>
+          </div>
+          <div class="total-box">
+            <div class="t-label">Taxas das entregas</div>
+            <div class="t-value" id="simTaxasTotal">R$ 0,00</div>
+            <div class="t-sub" id="simTaxasSub">0 entregas</div>
+          </div>
+          <div class="total-box hl">
+            <div class="t-label">Total a receber no dia</div>
+            <div class="t-value" id="simGrandTotal">R$ 0,00</div>
+            <div class="t-sub">Diária + taxas das entregas</div>
+          </div>
+        </div>
+        <p class="sim-detail" id="simDetail">Com as entregas lançadas, aqui aparece o resumo do dia: total de entregas, quilômetros somados e a média por entrega.</p>
+        <div class="sim-breakdown" id="simBreakdown" aria-label="Entregas por faixa de taxa"></div>
+        <p class="foot-note">Simulação com os valores desta escala: diária de R$ 50 no meio período (terça a sexta) e R$ 100 no dia inteiro (sábado e domingo), mais a taxa de cada entrega conforme a tabela da aba “Bairros e taxas” (R$ 5 até 2,0 km, R$ 6 de 2,1 a 3,5 km, R$ 7 de 3,6 a 4,0 km, R$ 8 de 4,1 a 4,5 km e R$ 9 acima de 4,5 km). Os quilômetros somados consideram só a ida da loja até cada bairro.</p>
+      </section>
+      </div>
+
+    </main>
+
+    <script>
+      var STATES = {
+        off:  { value: 0,   hours: 0,  label: "" },
+        A:    { value: 50,  hours: 5,  label: "13h–18h" },
+        B:    { value: 50,  hours: 5,  label: "18h–23h" },
+        full: { value: 100, hours: 10, label: "13h–23h" }
+      };
+      // Pattern keyed by JS getDay(): 0=Dom, 1=Seg, ..., 6=Sáb
+      var pattern = { 0: "full", 1: "off", 2: "A", 3: "A", 4: "A", 5: "A", 6: "full" };
+      var overrides = {}; // "YYYY-MM-DD" -> state key
+
+      var DAYS = [
+        { dow: 1, name: "Segunda", short: "Seg", kind: "closed" },
+        { dow: 2, name: "Terça",   short: "Ter", kind: "weekday" },
+        { dow: 3, name: "Quarta",  short: "Qua", kind: "weekday" },
+        { dow: 4, name: "Quinta",  short: "Qui", kind: "weekday" },
+        { dow: 5, name: "Sexta",   short: "Sex", kind: "weekday" },
+        { dow: 6, name: "Sábado",  short: "Sáb", kind: "weekend" },
+        { dow: 0, name: "Domingo", short: "Dom", kind: "weekend" }
+      ];
+      var OPTIONS = {
+        weekday: [
+          { key: "A",    text: "13h–18h" },
+          { key: "B",    text: "18h–23h" },
+          { key: "off",  text: "Folga" }
+        ],
+        weekend: [
+          { key: "full", text: "13h–23h" },
+          { key: "off",  text: "Folga" }
+        ]
+      };
+      var CYCLE_WEEKDAY = ["off", "A", "B"];
+      var CYCLE_WEEKEND = ["off", "full"];
+
+      var fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+      var MONTHS = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+      function stateFor(dateStr, dow) {
+        if (Object.prototype.hasOwnProperty.call(overrides, dateStr)) return overrides[dateStr];
+        return pattern[dow];
+      }
+      function dateKey(y, m, d) {
+        return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+      }
+
+      /* ---------- Week builder ---------- */
+      var weekBuilder = document.getElementById("weekBuilder");
+      function renderWeek() {
+        weekBuilder.innerHTML = "";
+        var total = 0, hours = 0, days = 0;
+        DAYS.forEach(function (day) {
+          var row = document.createElement("div");
+          row.className = "day-row" + (day.kind === "closed" ? " closed" : "");
+          var st = STATES[pattern[day.dow]];
+          total += st.value; hours += st.hours; if (st.value > 0) days++;
+
+          var name = document.createElement("div");
+          name.className = "day-name";
+          name.innerHTML = day.name + "<span>" + (day.kind === "closed" ? "Fora desta escala" : day.kind === "weekend" ? "Dia inteiro" : "Meio período") + "</span>";
+          row.appendChild(name);
+
+          if (day.kind === "closed") {
+            var closedSeg = document.createElement("div");
+            closedSeg.className = "seg";
+            closedSeg.innerHTML = "<span style='align-self:center;color:var(--ink-soft);font-weight:600'>Segunda não entra nesta escala — sem diária</span>";
+            row.appendChild(closedSeg);
+          } else {
+            var seg = document.createElement("div");
+            seg.className = "seg";
+            seg.setAttribute("role", "group");
+            seg.setAttribute("aria-label", "Turno de " + day.name);
+            OPTIONS[day.kind].forEach(function (opt) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.textContent = opt.text;
+              b.setAttribute("aria-pressed", pattern[day.dow] === opt.key ? "true" : "false");
+              b.addEventListener("click", function () {
+                pattern[day.dow] = opt.key;
+                overrides = {};
+                renderWeek();
+                renderCalendar();
+              });
+              seg.appendChild(b);
+            });
+            row.appendChild(seg);
+          }
+
+          var val = document.createElement("div");
+          val.className = "day-value";
+          val.innerHTML = fmt.format(st.value) + "<small>" + (st.hours ? st.hours + "h de trabalho" : "folga") + "</small>";
+          row.appendChild(val);
+          weekBuilder.appendChild(row);
+        });
+
+        document.getElementById("weekTotal").textContent = fmt.format(total);
+        document.getElementById("weekDays").textContent = days + (days === 1 ? " dia trabalhado" : " dias trabalhados");
+        document.getElementById("weekHours").textContent = hours + "h";
+        document.getElementById("monthAvg").textContent = fmt.format(total * 52 / 12);
+      }
+
+      /* ---------- Calendar ---------- */
+      var now = new Date();
+      var viewYear = now.getFullYear();
+      var viewMonth = now.getMonth();
+      var todayKey = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      var calGrid = document.getElementById("calGrid");
+
+      function renderCalendar() {
+        document.getElementById("calTitle").textContent = MONTHS[viewMonth] + " de " + viewYear;
+        document.getElementById("calMonthName").textContent = "Em " + MONTHS[viewMonth] + " de " + viewYear;
+        calGrid.innerHTML = "";
+
+        var first = new Date(viewYear, viewMonth, 1);
+        var startOffset = (first.getDay() + 6) % 7; // Monday-first
+        var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        var daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+
+        var total = 0, hours = 0, workDays = 0, halfDays = 0, fullDays = 0;
+
+        function cell(y, m, d, otherMonth) {
+          var date = new Date(y, m, d);
+          var dow = date.getDay();
+          var key = dateKey(y, m, d);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-day";
+          var stateKey = stateFor(key, dow);
+          var st = STATES[stateKey];
+          if (!otherMonth) {
+            total += st.value; hours += st.hours;
+            if (st.value > 0) { workDays++; if (st.hours === 5) halfDays++; else fullDays++; }
+          }
+          if (otherMonth) btn.classList.add("other-month");
+          if (dow === 1) btn.classList.add("monday");
+          if (st.value > 0 && !otherMonth) btn.classList.add(st.hours === 10 ? "full-day" : "working");
+          if (key === todayKey) btn.classList.add("today");
+
+          var info = "";
+          if (dow === 1) info = "sem escala";
+          else if (st.value > 0) info = st.label + "<br>" + fmt.format(st.value);
+          else info = "folga";
+          btn.innerHTML = "<span class='d-num'>" + d + "</span><span class='d-info'>" + info + "</span>";
+
+          if (otherMonth || dow === 1) {
+            btn.disabled = true;
+          } else {
+            btn.setAttribute("aria-label", d + " de " + MONTHS[viewMonth] + ": " + (st.value > 0 ? st.label + ", " + fmt.format(st.value) : "folga") + ". Toque para trocar.");
+            btn.addEventListener("click", function () {
+              var cycle = (dow === 0 || dow === 6) ? CYCLE_WEEKEND : CYCLE_WEEKDAY;
+              var idx = cycle.indexOf(stateFor(key, dow));
+              overrides[key] = cycle[(idx + 1) % cycle.length];
+              renderCalendar();
+            });
+          }
+          return btn;
+        }
+
+        for (var i = 0; i < startOffset; i++) {
+          var pd = new Date(viewYear, viewMonth - 1, daysInPrev - startOffset + 1 + i);
+          calGrid.appendChild(cell(pd.getFullYear(), pd.getMonth(), pd.getDate(), true));
+        }
+        for (var d = 1; d <= daysInMonth; d++) {
+          calGrid.appendChild(cell(viewYear, viewMonth, d, false));
+        }
+        var cells = startOffset + daysInMonth;
+        var tail = (7 - (cells % 7)) % 7;
+        for (var t = 1; t <= tail; t++) {
+          var nd = new Date(viewYear, viewMonth + 1, t);
+          calGrid.appendChild(cell(nd.getFullYear(), nd.getMonth(), nd.getDate(), true));
+        }
+
+        document.getElementById("calTotal").textContent = fmt.format(total);
+        document.getElementById("calDays").textContent = workDays;
+        document.getElementById("calDaysSub").textContent = halfDays + " de meio período · " + fullDays + " de dia inteiro";
+        document.getElementById("calHours").textContent = hours + "h";
+      }
+
+      document.getElementById("prevMonth").addEventListener("click", function () {
+        viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+      });
+      document.getElementById("nextMonth").addEventListener("click", function () {
+        viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+      });
+      document.getElementById("resetCal").addEventListener("click", function () {
+        overrides = {};
+        renderCalendar();
+      });
+
+
+      /* ---------- Bairros e taxas ---------- */
+      var BAIRROS = [{"bairro":"Jardim Melissa","cidade":"Franco da Rocha","distancia_km":0.7,"taxa":5,"trajeto":"https://www.google.com/maps/dir/Av.+Giuliano+Cecchettini,+583+-+Vila+Bela,+Franco+da+Rocha+-+SP,+07847-000/Jd+melissa,+Rua+ll,+75+-+cs+2+-+Vila+Bela,+Franco+da+Rocha+-+SP/@-23.3122893,-46.7284311,17z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x94cee420088dd701:0x2e44df9715447673!2m2!1d-46.7278477!2d-23.3134971!1m5!1m1!1s0x94cee7c0fbb60691:0xaf443b58f5297249!2m2!1d-46.7252036!2d-23.3121522!3e0?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D","linha_original":8},{"bairro":"Vila Bazu","cidade":"Franco da Rocha","distancia_km":0.7,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Bazu%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":9},{"bairro":"Vila Bela","cidade":"Franco da Rocha","distancia_km":0.85,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Bela%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":10},{"bairro":"Vila Irma","cidade":"Franco da Rocha","distancia_km":0.85,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Irma%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":11},{"bairro":"Jardim Cedro do Líbano","cidade":"Franco da Rocha","distancia_km":0.85,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Cedro%20do%20L%C3%ADbano%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":12},{"bairro":"Jardim União","cidade":"Franco da Rocha","distancia_km":0.95,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Uni%C3%A3o%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":13},{"bairro":"Vila Olinda","cidade":"Franco da Rocha","distancia_km":1.1,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Olinda%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":14},{"bairro":"Vila Ida","cidade":"Franco da Rocha","distancia_km":1.2,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Ida%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":15},{"bairro":"Jardim Santa Filomena","cidade":"Franco da Rocha","distancia_km":1.4,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Santa%20Filomena%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":16},{"bairro":"Chácara São Luiz","cidade":"Franco da Rocha","distancia_km":1.5,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20S%C3%A3o%20Luiz%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":17},{"bairro":"Vila Rosa","cidade":"Franco da Rocha","distancia_km":1.5,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Rosa%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":18},{"bairro":"Vila Rosalina","cidade":"Franco da Rocha","distancia_km":1.5,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Rosalina%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":19},{"bairro":"Jardim Alice","cidade":"Franco da Rocha","distancia_km":1.6,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Alice%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":20},{"bairro":"Jardim dos Reis","cidade":"Franco da Rocha","distancia_km":1.6,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20dos%20Reis%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":21},{"bairro":"Vila Humbelina","cidade":"Franco da Rocha","distancia_km":1.6,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Humbelina%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":22},{"bairro":"Vila Margarida","cidade":"Franco da Rocha","distancia_km":1.6,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Margarida%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":23},{"bairro":"Parque Paulista","cidade":"Francisco Morato","distancia_km":1.7,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Paulista%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":24},{"bairro":"Parque Pretória","cidade":"Franco da Rocha","distancia_km":1.7,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Pret%C3%B3ria%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":25},{"bairro":"Vila Josefina","cidade":"Franco da Rocha","distancia_km":1.7,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Josefina%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":26},{"bairro":"Parque Paulista","cidade":"Franco da Rocha","distancia_km":1.7,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Paulista%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":214},{"bairro":"Jardim Alpino","cidade":"Franco da Rocha","distancia_km":1.9,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Alpino%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":27},{"bairro":"Vila Rosemeire","cidade":"Franco da Rocha","distancia_km":2,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Rosemeire%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":28},{"bairro":"Portal da Estação","cidade":"Franco da Rocha","distancia_km":2,"taxa":5,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Portal%20da%20Esta%C3%A7%C3%A3o%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":42},{"bairro":"Residencial Santo Antônio","cidade":"Franco da Rocha","distancia_km":2.1,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Residencial%20Santo%20Ant%C3%B4nio%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":29},{"bairro":"Jardim Cruzeiro","cidade":"Franco da Rocha","distancia_km":2.3,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Cruzeiro%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":30},{"bairro":"Vila Lanfranchi","cidade":"Franco da Rocha","distancia_km":2.3,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Lanfranchi%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":31},{"bairro":"Jardim das Jabuticabeiras","cidade":"Franco da Rocha","distancia_km":2.4,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20das%20Jabuticabeiras%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":32},{"bairro":"Vila Eliza","cidade":"Franco da Rocha","distancia_km":2.4,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Eliza%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":33},{"bairro":"Vila São Benedito","cidade":"Franco da Rocha","distancia_km":2.4,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20S%C3%A3o%20Benedito%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":34},{"bairro":"Parque Lanel","cidade":"Franco da Rocha","distancia_km":2.5,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Lanel%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":37},{"bairro":"Companhia Fazenda Belém","cidade":"Franco da Rocha","distancia_km":2.5,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Companhia%20Fazenda%20Bel%C3%A9m%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":47},{"bairro":"Jardim Elba","cidade":"Francisco Morato","distancia_km":2.6,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Elba%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":35},{"bairro":"Vila Suiça","cidade":"Francisco Morato","distancia_km":2.6,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Sui%C3%A7a%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":36},{"bairro":"Vila dos Comerciários","cidade":"Franco da Rocha","distancia_km":2.6,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20dos%20Comerci%C3%A1rios%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":38},{"bairro":"Sítio Marilene","cidade":"Franco da Rocha","distancia_km":2.7,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=S%C3%ADtio%20Marilene%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":39},{"bairro":"Jardim Luíza","cidade":"Francisco Morato","distancia_km":2.8,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Lu%C3%ADza%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":41},{"bairro":"Chácara Martha","cidade":"Francisco Morato","distancia_km":2.9,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20Martha%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":40},{"bairro":"Vila Maria Luiza","cidade":"Francisco Morato","distancia_km":2.9,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Maria%20Luiza%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":44},{"bairro":"Vila Luiza","cidade":"Francisco Morato","distancia_km":2.9,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Maria%20Luiza%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":202},{"bairro":"Residencial São Luis","cidade":"Francisco Morato","distancia_km":3,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Residencial%20S%C3%A3o%20Luis%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":43},{"bairro":"Vila Vera Cruz","cidade":"Franco da Rocha","distancia_km":3,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Vera%20Cruz%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":53},{"bairro":"Portal das Alamedas","cidade":"Franco da Rocha","distancia_km":3.2,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Portal%20das%20Alamedas%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":45},{"bairro":"Jardim Progresso","cidade":"Franco da Rocha","distancia_km":3.2,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Progresso%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":48},{"bairro":"Residencial Casa Grande II","cidade":"Francisco Morato","distancia_km":3.3,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Residencial%20Casa%20Grande%20II%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":46},{"bairro":"Portal do Lago","cidade":"Francisco Morato","distancia_km":3.4,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Portal%20do%20Lago%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":49},{"bairro":"Vila Lemar","cidade":"Franco da Rocha","distancia_km":3.4,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Lemar%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":55},{"bairro":"Jardim Rogerio Levorin","cidade":"Francisco Morato","distancia_km":3.5,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Rogerio%20Levorin%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":50},{"bairro":"Vila Guilherme","cidade":"Francisco Morato","distancia_km":3.5,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Guilherme%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":51},{"bairro":"Vila Martinho","cidade":"Franco da Rocha","distancia_km":3.5,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Martinho%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":52},{"bairro":"Vila Santista","cidade":"Franco da Rocha","distancia_km":3.5,"taxa":6,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Santista%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":61},{"bairro":"Estância Green Valley","cidade":"Franco da Rocha","distancia_km":3.6,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Green%20Valley%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":77},{"bairro":"Vila Rossi","cidade":"Francisco Morato","distancia_km":3.7,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Rossi%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":54},{"bairro":"Residencial Casa Grande I","cidade":"Francisco Morato","distancia_km":3.7,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Residencial%20Casa%20Grande%20I%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":59},{"bairro":"Villa Real","cidade":"Franco da Rocha","distancia_km":3.7,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Bairro%20vila%20real%2C%20R.%20Clarice%20Lispector%20-%20vila%20real%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":65},{"bairro":"Parque Monte Verde","cidade":"Franco da Rocha","distancia_km":3.7,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Monte%20Verde%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":69},{"bairro":"Parque Monte Verde Novo","cidade":"Franco da Rocha","distancia_km":3.7,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Monte%20Verde%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":213},{"bairro":"Jardim Eliza","cidade":"Francisco Morato","distancia_km":3.8,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Eliza%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":56},{"bairro":"Vila Alves","cidade":"Franco da Rocha","distancia_km":3.8,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Alves%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":57},{"bairro":"Jardim Buenos Aires","cidade":"Francisco Morato","distancia_km":3.9,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Buenos%20Aires%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":58},{"bairro":"Vila Artur Sestini","cidade":"Franco da Rocha","distancia_km":3.9,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Artur%20Sestini%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":60},{"bairro":"Jardim Benintendi","cidade":"Franco da Rocha","distancia_km":3.9,"taxa":7,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Benintendi%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":62},{"bairro":"Jardim Santa Catarina","cidade":"Francisco Morato","distancia_km":4.1,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Santa%20Catarina%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":63},{"bairro":"Jardim Virginia","cidade":"Francisco Morato","distancia_km":4.1,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Virginia%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":64},{"bairro":"Centro","cidade":"Francisco Morato","distancia_km":4.1,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Centro%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":67},{"bairro":"Jardim Sinki","cidade":"Franco da Rocha","distancia_km":4.1,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20cantinho%20do%20jardim%2C%20Rua%20Am%C3%A9lia%20Lerussi%2C%201297%20-%20Jd.%20Sinki%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":75},{"bairro":"Jardim Santa Catarina II","cidade":"Francisco Morato","distancia_km":4.1,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Santa%20Catarina%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":188},{"bairro":"Estância Lago Azul","cidade":"Franco da Rocha","distancia_km":4.2,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Est%C3%A2ncia%20Lago%20Azul%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":66},{"bairro":"Vila Maggi","cidade":"Franco da Rocha","distancia_km":4.2,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Maggi%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":70},{"bairro":"Vila Natal","cidade":"Francisco Morato","distancia_km":4.2,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Natal%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":76},{"bairro":"Jardim Liliane","cidade":"Francisco Morato","distancia_km":4.3,"taxa":8,"trajeto":"https://www.google.com/maps/dir/Av.+Giuliano+Cecchettini,+583+-+Vila+Bela,+Franco+da+Rocha+-+SP,+07847-000/Bazaar+and+Stationery+Liliane,+R.+Londres,+97+-+Jardim+Liliane,+Francisco+Morato+-+SP,+07907-070/@-23.3039408,-46.7488904,15z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x94cee420088dd701:0x2e44df9715447673!2m2!1d-46.7278477!2d-23.3134971!1m5!1m1!1s0x157a60cebdba663:0x1074712c637f9d11!2m2!1d-46.749255!2d-23.294884!3e0?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D","linha_original":68},{"bairro":"Villa Verde","cidade":"Franco da Rocha","distancia_km":4.3,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Villa%20Verde%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":71},{"bairro":"Parque Santa Delfa","cidade":"Franco da Rocha","distancia_km":4.3,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Santa%20Delfa%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":79},{"bairro":"Residencial União dos Palmares","cidade":"Francisco Morato","distancia_km":4.4,"taxa":8,"trajeto":"https://www.google.com/maps/dir/Av.+Giuliano+Cecchettini,+583+-+Vila+Bela,+Franco+da+Rocha+-+SP,+07847-000/R.+Dois,+771+-+Casa+1+-+Res.+Uniao+Dos+Palmares,+Francisco+Morato+-+SP,+07911-367/@-23.3025461,-46.7372276,15z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x94cee420088dd701:0x2e44df9715447673!2m2!1d-46.7278477!2d-23.3134971!1m5!1m1!1s0x94cee6c47c1eb1d3:0xe51ab19bc7dc525c!2m2!1d-46.7336629!2d-23.2893101!3e0?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D","linha_original":72},{"bairro":"Parque Munhos","cidade":"Franco da Rocha","distancia_km":4.4,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Munhoz%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":73},{"bairro":"Vila Francisco de Túlio","cidade":"Franco da Rocha","distancia_km":4.4,"taxa":8,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Francisco%20de%20T%C3%BAlio%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":74},{"bairro":"Sítio Borda da Mata","cidade":"Franco da Rocha","distancia_km":4.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=S%C3%ADtio%20Borda%20da%20Mata%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":78},{"bairro":"Vila Zanela","cidade":"Franco da Rocha","distancia_km":4.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Zanela%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":82},{"bairro":"Jardim Nova Belém","cidade":"Francisco Morato","distancia_km":4.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Nova%20Bel%C3%A9m%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":84},{"bairro":"Centro","cidade":"Franco da Rocha","distancia_km":4.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Centro%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":87},{"bairro":"Palmares","cidade":"Franco da Rocha","distancia_km":4.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Palmares%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":99},{"bairro":"Vila Guarani","cidade":"Franco da Rocha","distancia_km":4.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Guarani%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":116},{"bairro":"Chácaras São José","cidade":"Franco da Rocha","distancia_km":4.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20S%C3%A3o%20Jos%C3%A9%2C%20Estr.%20das%20Palmeiras%2C%20185%20-%20Ch%C3%A1cara%20S%C3%A3o%20Jos%C3%A9%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":81},{"bairro":"Belém Estação","cidade":"Francisco Morato","distancia_km":4.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Bel%C3%A9m%20Esta%C3%A7%C3%A3o%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":80},{"bairro":"Chácara das Rosas","cidade":"Francisco Morato","distancia_km":4.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Antiga%20chacara%20das%20rosas%20hoje%20loteado%20-%20Jardim%20Prof.%20Francisco%20Morato%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":83},{"bairro":"Vila Carmela de Túlio","cidade":"Franco da Rocha","distancia_km":4.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Carmela%20de%20T%C3%BAlio%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":110},{"bairro":"Chácaras Bom Tempo","cidade":"Franco da Rocha","distancia_km":4.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1caras%20Bom%20Tempo%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":113},{"bairro":"Recanto da Lapa","cidade":"Franco da Rocha","distancia_km":4.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Recanto%20da%20Lapa%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":115},{"bairro":"Jardim Ouro Preto","cidade":"Francisco Morato","distancia_km":5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Ouro%20Preto%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":85},{"bairro":"Jardim Sinobe","cidade":"Francisco Morato","distancia_km":5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Sinobe%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":86},{"bairro":"Parque Vitória","cidade":"Franco da Rocha","distancia_km":5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Vit%C3%B3ria%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":88},{"bairro":"Vila Amália","cidade":"Franco da Rocha","distancia_km":5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Am%C3%A1lia%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":89},{"bairro":"Parque Climateric Rolland","cidade":"Francisco Morato","distancia_km":5.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Climateric%20Rolland%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":90},{"bairro":"Polo Industrial","cidade":"Franco da Rocha","distancia_km":5.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Polo%20Industrial%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":91},{"bairro":"Pouso Alegre","cidade":"Franco da Rocha","distancia_km":5.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Pouso%20Alegre%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":101},{"bairro":"Jardim Olga","cidade":"Francisco Morato","distancia_km":5.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Olga%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":109},{"bairro":"Chácara Vista Alegre","cidade":"Francisco Morato","distancia_km":5.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Condom%C3%ADnio%20Residencial%20Vista%20Alegre%2C%20Av.%20Ulisses%20Guimar%C3%A3es%2C%20689%20-%20Bel%C3%A9m%20Capela%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":181},{"bairro":"Parque Industrial","cidade":"Franco da Rocha","distancia_km":5.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Polo%20Industrial%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":212},{"bairro":"Jardim Vassouras I","cidade":"Francisco Morato","distancia_km":5.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Vassouras%20I%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":92},{"bairro":"Lago Azul Ortiz","cidade":"Franco da Rocha","distancia_km":5.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=AD%20Min.%20Perus%20Lago%20Azul%20Ortiz%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":93},{"bairro":"Jardim Alegria","cidade":"Francisco Morato","distancia_km":5.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Alegria%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":97},{"bairro":"Jardim Eglen","cidade":"Francisco Morato","distancia_km":5.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Eglen%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":94},{"bairro":"Jardim Professor Francisco Morato","cidade":"Francisco Morato","distancia_km":5.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Professor%20Francisco%20Morato%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":95},{"bairro":"Jardim Luciana","cidade":"Franco da Rocha","distancia_km":5.5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Luciana%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":98},{"bairro":"Chácara Moreira","cidade":"Francisco Morato","distancia_km":5.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20Moreira%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":100},{"bairro":"Vila Ramos","cidade":"Franco da Rocha","distancia_km":5.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Ramos%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":147},{"bairro":"Jardim Rosa","cidade":"Francisco Morato","distancia_km":5.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Rosa%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":96},{"bairro":"Vila Leópolis","cidade":"Franco da Rocha","distancia_km":5.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Le%C3%B3polis%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":102},{"bairro":"Parque dos Eucaliptos","cidade":"Franco da Rocha","distancia_km":5.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20dos%20Eucaliptos%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":130},{"bairro":"Belém Capela","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Bel%C3%A9m%20Capela%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":103},{"bairro":"Jardim Anita","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Anita%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":104},{"bairro":"Jardim Cachoeira","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Cachoeira%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":105},{"bairro":"Jardim Ferrão","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Ferr%C3%A3o%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":106},{"bairro":"Núcleo João Jungle","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=N%C3%BAcleo%20Jo%C3%A3o%20Jungle%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":107},{"bairro":"Parque Montreal","cidade":"Franco da Rocha","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Montreal%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":108},{"bairro":"Chácara Santo Antônio","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20Santo%20Ant%C3%B4nio%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":111},{"bairro":"Parque Água Vermelha","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20%C3%81gua%20Vermelha%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":122},{"bairro":"Recanto Feliz","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Recanto%20Feliz%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":167},{"bairro":"Residencial Ferrão","cidade":"Francisco Morato","distancia_km":5.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Ferr%C3%A3o%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":198},{"bairro":"Jardim São José","cidade":"Francisco Morato","distancia_km":5.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20S%C3%A3o%20Jos%C3%A9%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":112},{"bairro":"Jardim dos Bandeirantes","cidade":"Franco da Rocha","distancia_km":5.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20dos%20Bandeirantes%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":144},{"bairro":"Vila Machado","cidade":"Franco da Rocha","distancia_km":5.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Machado%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":146},{"bairro":"Chácaras do Rosário","cidade":"Franco da Rocha","distancia_km":6.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1caras%20do%20Ros%C3%A1rio%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":114},{"bairro":"Jardim Bom Sucesso","cidade":"Francisco Morato","distancia_km":6.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Bom%20Sucesso%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":117},{"bairro":"Jardim Constância","cidade":"Francisco Morato","distancia_km":6.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Const%C3%A2ncia%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":118},{"bairro":"Jardim Esperança","cidade":"Francisco Morato","distancia_km":6.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Esperan%C3%A7a%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":119},{"bairro":"Parque Belém","cidade":"Francisco Morato","distancia_km":6.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Bel%C3%A9m%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":120},{"bairro":"Chácaras Rutina Strauss","cidade":"Franco da Rocha","distancia_km":6.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1caras%20Rutina%20Strauss%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":121},{"bairro":"Jardim Flórida","cidade":"Francisco Morato","distancia_km":6.3,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Fl%C3%B3rida%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":129},{"bairro":"Residencial São Judas Tadeu","cidade":"Francisco Morato","distancia_km":6.3,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Residencial%20S%C3%A3o%20Judas%20Tadeu%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":169},{"bairro":"Jardim Planalto do Belém","cidade":"Francisco Morato","distancia_km":6.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Planalto%20do%20Bel%C3%A9m%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":123},{"bairro":"Jardim Primavera","cidade":"Francisco Morato","distancia_km":6.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Primavera%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":124},{"bairro":"Vila Capua","cidade":"Francisco Morato","distancia_km":6.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Capua%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":125},{"bairro":"Jardim Magalhães","cidade":"Francisco Morato","distancia_km":6.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Magalh%C3%A3es%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":143},{"bairro":"Mato Dentro","cidade":"Franco da Rocha","distancia_km":6.5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/Av.+Giuliano+Cecchettini,+583+-+Vila+Bela,+Franco+da+Rocha+-+SP,+07847-000/Mato+dentro,+Estr.+Manoel+de+Jesus,+1429,+Franco+da+Rocha+-+SP,+07863-005/@-23.3051762,-46.7295596,14z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x94cee420088dd701:0x2e44df9715447673!2m2!1d-46.7278477!2d-23.3134971!1m5!1m1!1s0x94cee7004a8a7c61:0x2af61ed5f7bb7b1c!2m2!1d-46.69106!2d-23.2952568!3e0?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D","linha_original":126},{"bairro":"Vila Heloísa","cidade":"Francisco Morato","distancia_km":6.5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Helo%C3%ADsa%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":140},{"bairro":"Chácara Alto de Belém","cidade":"Francisco Morato","distancia_km":6.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20Alto%20de%20Bel%C3%A9m%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":127},{"bairro":"Chácaras das Colinas","cidade":"Franco da Rocha","distancia_km":6.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20das%20Colinas%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":128},{"bairro":"Vila Primavera","cidade":"Francisco Morato","distancia_km":6.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Primavera%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":133},{"bairro":"Vila Belmiro","cidade":"Franco da Rocha","distancia_km":6.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Congrega%C3%A7%C3%A3o%20Crist%C3%A3%20no%20Brasil%2C%20Av.%20Primavera%2C%20540%20-%20Vila%20Belmiro%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":215},{"bairro":"Jardim Antomar","cidade":"Francisco Morato","distancia_km":6.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Antomar%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":142},{"bairro":"Jardim Meu Recanto","cidade":"Francisco Morato","distancia_km":6.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Meu%20Recanto%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":131},{"bairro":"Jardim Santo Antônio","cidade":"Francisco Morato","distancia_km":6.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Santo%20Ant%C3%B4nio%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":132},{"bairro":"Chácaras Maristela","cidade":"Franco da Rocha","distancia_km":6.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1caras%20Maristela%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":134},{"bairro":"Residencial Victorino Eduardo","cidade":"Franco da Rocha","distancia_km":6.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/Av.+Giuliano+Cecchettini,+583+-+Vila+Bela,+Franco+da+Rocha+-+SP,+07847-000/Rua+aparecida+Henrique+da+Silva+residencial+Vitorino+Eduardo+CEP+07810-061,+R.+Aparecida+Henrique+da+Silva+-+Ch%C3%A1caras+Bom+Tempo,+Franco+da+Rocha+-+SP/@-23.3221762,-46.7667327,14z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x94cee420088dd701:0x2e44df9715447673!2m2!1d-46.7278477!2d-23.3134971!1m5!1m1!1s0x94cee300235abbbb:0x8d807c03782179c6!2m2!1d-46.7634768!2d-23.3288202!3e0?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D","linha_original":135},{"bairro":"Jardim Vagliengo","cidade":"Francisco Morato","distancia_km":6.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Vagliengo%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":136},{"bairro":"Jardim Silvia","cidade":"Francisco Morato","distancia_km":6.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Silvia%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":149},{"bairro":"Vila Santo Antônio","cidade":"Francisco Morato","distancia_km":6.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Santo%20Ant%C3%B4nio%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":204},{"bairro":"Parque Morumbi","cidade":"Francisco Morato","distancia_km":6.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Morumbi%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":137},{"bairro":"Vila Borges","cidade":"Francisco Morato","distancia_km":6.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Borges%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":138},{"bairro":"Chácaras R S Aleixo","cidade":"Francisco Morato","distancia_km":7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1caras%20R%20S%20Aleixo%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":139},{"bairro":"Vila Sileia","cidade":"Francisco Morato","distancia_km":7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Sileia%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":141},{"bairro":"Bairro dos Valos","cidade":"Franco da Rocha","distancia_km":7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Recanto%20dos%20Carneiros%2C%20R.%20Cambar%C3%A1%2C%2033%20-%20Bairro%20dos%20valos%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":154},{"bairro":"Chácara Camponesa","cidade":"Francisco Morato","distancia_km":7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=E.E%20CH%C3%81CARA%20CAMPONESA%2C%20R.%20S%C3%A3o%20Domingos%2C%2037%20-%20Jardim%20Vassouras%20I%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":178},{"bairro":"Jardim dos Lagos","cidade":"Franco da Rocha","distancia_km":7.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20dos%20Lagos%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":145},{"bairro":"Chácara Campininha","cidade":"Francisco Morato","distancia_km":7.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20Campininha%20-%20Ch%C3%A1caras%20R%20S%20Aleixo%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":148},{"bairro":"Jardim Bandeirantes","cidade":"Francisco Morato","distancia_km":7.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Bandeirantes%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":158},{"bairro":"Jardim das Colinas","cidade":"Franco da Rocha","distancia_km":7.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20das%20Colinas%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":150},{"bairro":"Jardim Santa Rosa","cidade":"Francisco Morato","distancia_km":7.5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Santa%20Rosa%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":151},{"bairro":"Jardim São João","cidade":"Francisco Morato","distancia_km":7.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20S%C3%A3o%20Jo%C3%A3o%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":152},{"bairro":"Vila Cariri","cidade":"Franco da Rocha","distancia_km":7.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Vila%20Cariri%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":153},{"bairro":"Recanto Regina","cidade":"Francisco Morato","distancia_km":7.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Recanto%20Regina%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":163},{"bairro":"Parque São Joaquim","cidade":"Francisco Morato","distancia_km":7.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20S%C3%A3o%20Joaquim%2C%20R.%208%20-%20Parque%20S%C3%A3o%20Joaquim%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":155},{"bairro":"Vila São Jorge","cidade":"Francisco Morato","distancia_km":7.9,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Casa%20da%20Isa%2C%20R.%20Dois%2C%20218%20-%20Vila%20S%C3%A3o%20Jorge%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":206},{"bairro":"Chácaras e Ranchos Córrego das Favas","cidade":"Francisco Morato","distancia_km":8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1caras%20e%20Ranchos%20C%C3%B3rrego%20das%20Favas%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":156},{"bairro":"Jardim Arpoador","cidade":"Francisco Morato","distancia_km":8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=JD.%20Arpoador%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":157},{"bairro":"Jardim Vassouras","cidade":"Francisco Morato","distancia_km":8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Vassouras%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":162},{"bairro":"Aldeia Ivoturucaia","cidade":"Franco da Rocha","distancia_km":8.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Aldeia%20Ivoturucaia%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":159},{"bairro":"Chácara das Cascatas","cidade":"Francisco Morato","distancia_km":8.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Ch%C3%A1cara%20Cascata%20NSA%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":182},{"bairro":"Jardim","cidade":"Francisco Morato","distancia_km":8.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":184},{"bairro":"Estância Belém","cidade":"Francisco Morato","distancia_km":8.3,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Est%C3%A2ncia%20Bel%C3%A9m%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":160},{"bairro":"Jardim Asturias","cidade":"Francisco Morato","distancia_km":8.3,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Asturias%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":161},{"bairro":"Recanto Soraya","cidade":"Francisco Morato","distancia_km":8.3,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Recanto%20Soraya%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":168},{"bairro":"Jardim Nossa Senhora do Rosário","cidade":"Francisco Morato","distancia_km":8.5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Nossa%20Senhora%20do%20Ros%C3%A1rio%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":164},{"bairro":"Jardim Nova Morada","cidade":"Francisco Morato","distancia_km":8.5,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Nova%20Morada%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":165},{"bairro":"Parque Cento e Vinte","cidade":"Francisco Morato","distancia_km":8.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Parque%20Cento%20e%20Vinte%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":166},{"bairro":"Jardim Nova Esperança","cidade":"Francisco Morato","distancia_km":8.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Nova%20Esperan%C3%A7a%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":175},{"bairro":"Jardim São Severino","cidade":"Francisco Morato","distancia_km":8.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20S%C3%A3o%20Severino%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":170},{"bairro":"Jardim Vassouras II","cidade":"Francisco Morato","distancia_km":8.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Vassouras%20II%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":171},{"bairro":"Bairro da Vargem Grande","cidade":"Franco da Rocha","distancia_km":9.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/Av.+Giuliano+Cecchettini,+583+-+Vila+Bela,+Franco+da+Rocha+-+SP,+07847-000/Estr.+da+Vargem+Grande,+Franco+da+Rocha+-+SP/@-23.324524,-46.7329308,14z/data=!3m1!4b1!4m14!4m13!1m5!1m1!1s0x94cee420088dd701:0x2e44df9715447673!2m2!1d-46.7278477!2d-23.3134971!1m5!1m1!1s0x94cee5a2cb3592c7:0x76b6fb996e083f93!2m2!1d-46.6880847!2d-23.323288!3e0?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D","linha_original":172},{"bairro":"Águas da Cascata","cidade":"Francisco Morato","distancia_km":9.4,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Pesqueiro%20Recanto%20da%20Cascata%2C%20Estrada%20Represa%2C%20S/N%20-%20Cascata%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":207},{"bairro":"Jardim Nossa Senhora Aparecida","cidade":"Francisco Morato","distancia_km":9.6,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Jardim%20Nossa%20Sra.%20Aparecida%2C%20Francisco%20Morato%20-%20SP&travelmode=two-wheeler","linha_original":173},{"bairro":"Bairro dos Penhas","cidade":"Franco da Rocha","distancia_km":9.7,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Bairro%20do%20penhas%2C%20Estr.%20Mun.%20Ettore%20Palma%2C%204002%20-%20Parque%20Pretoria%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":174},{"bairro":"Cristal Parque","cidade":"Franco da Rocha","distancia_km":12.8,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Condom%C3%ADnio%20Cristal%20parque%2C%20R.%20das%20Ametistas%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":176},{"bairro":"Fazenda São Roque","cidade":"Franco da Rocha","distancia_km":15.1,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Fazenda%20S%C3%A3o%20Roque%2C%20Rod.%20Edgard%20M%C3%A1ximo%20Zambotto%2C%205020%20-%20Glebas%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":177},{"bairro":"Glebas","cidade":"Franco da Rocha","distancia_km":34.2,"taxa":9,"trajeto":"https://www.google.com/maps/dir/?api=1&origin=Av.+Giuliano+Cecchettini,+583,+Franco+da+Rocha+-+SP&destination=Glebas%2C%20Franco%20da%20Rocha%20-%20SP&travelmode=two-wheeler","linha_original":210},{"bairro":"Chácara Jacob Kutner","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":179},{"bairro":"Chácara Santo Onofre","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":180},{"bairro":"Chácara de Recreio Santa Catarina","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":183},{"bairro":"Jardim Alexandra","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":185},{"bairro":"Jardim Alpino","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":186},{"bairro":"Jardim Gennari","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":187},{"bairro":"Jardim Santa Helena","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":189},{"bairro":"Jardim São Joaquim","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":190},{"bairro":"Jardim São Jorge","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":191},{"bairro":"Jardim Vila Belém","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":192},{"bairro":"Moinho","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":193},{"bairro":"Outeiro das Paineiras","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":194},{"bairro":"Paineiras de Mairiporã","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":195},{"bairro":"Parque Santana","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":196},{"bairro":"Parque dos Eucaliptos","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":197},{"bairro":"Residencial Parque","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":199},{"bairro":"Vale das Castanheiras","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":200},{"bairro":"Vila João Marques","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":201},{"bairro":"Vila Nunes","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":203},{"bairro":"Vila Sonia","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":205},{"bairro":"Área Rural de Francisco Morato","cidade":"Francisco Morato","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":208},{"bairro":"Campos de São Benedito","cidade":"Franco da Rocha","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":209},{"bairro":"Jardim Luiza","cidade":"Franco da Rocha","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":211},{"bairro":"Vila Linharte","cidade":"Franco da Rocha","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":216},{"bairro":"Vila Rodrigues","cidade":"Franco da Rocha","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":217},{"bairro":"Área Rural de Franco da Rocha","cidade":"Franco da Rocha","distancia_km":null,"taxa":null,"trajeto":null,"linha_original":218}];
+      var bairroSearchEl = document.getElementById("bairroSearch");
+      var bairroListEl = document.getElementById("bairroList");
+      var bairroCountEl = document.getElementById("bairroCount");
+      var activeCity = "all";
+      var activeTaxa = "all";
+      function normalizeStr(s) {
+        return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      }
+      function fmtKm(v) {
+        if (v === null || v === undefined) return null;
+        return v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " km";
+      }
+      function fmtTaxa(v) {
+        if (v === null || v === undefined) return null;
+        return "R$ " + v.toFixed(2).replace(".", ",");
+      }
+      function renderBairros() {
+        var q = normalizeStr(bairroSearchEl.value.trim());
+        var filtered = BAIRROS.filter(function(item) {
+          if (activeCity !== "all" && item.cidade !== activeCity) return false;
+          if (activeTaxa !== "all") {
+            if (activeTaxa === "none") { if (item.taxa !== null) return false; }
+            else if (String(item.taxa) !== activeTaxa) return false;
+          }
+          if (q && normalizeStr(item.bairro).indexOf(q) === -1 && normalizeStr(item.cidade).indexOf(q) === -1) return false;
+          return true;
+        });
+        bairroCountEl.innerHTML = "Mostrando <strong>" + filtered.length + "</strong> de <strong>" + BAIRROS.length + "</strong> bairros";
+        if (!filtered.length) {
+          bairroListEl.innerHTML = '<div class="b-empty">Nenhum bairro encontrado com esses filtros. Tente outro nome ou limpe os filtros.</div>';
+          return;
+        }
+        var htmlStr = "";
+        filtered.forEach(function(item) {
+          var hasDist = item.distancia_km !== null && item.distancia_km !== undefined;
+          var kmText = hasDist ? fmtKm(item.distancia_km) : "—";
+          var taxaText = item.taxa !== null && item.taxa !== undefined ? fmtTaxa(item.taxa) : "—";
+          var taxaClass = item.taxa ? " t" + item.taxa : " none";
+          var taxaLabel = item.taxa ? taxaText : "sem taxa";
+          var distSub = hasDist ? "da loja" : "sem distância";
+          htmlStr += '<div class="b-row' + (hasDist ? '' : ' no-dist') + '">'
+            + '<div class="b-main"><div class="b-name">' + item.bairro + '</div><div class="b-city">' + item.cidade + '</div></div>'
+            + '<div class="b-actions">'
+            + '<div class="b-dist">' + kmText + '<small>' + distSub + '</small></div>'
+            + '<span class="b-taxa' + taxaClass + '">' + taxaLabel + '</span>'
+            + (item.trajeto ? '<a class="b-link" href="' + item.trajeto + '" target="_blank" rel="noopener noreferrer">Ver trajeto ↗</a>' : '<span class="b-link" style="color:var(--ink-soft);text-decoration:none">—</span>')
+            + '</div></div>';
+        });
+        bairroListEl.innerHTML = htmlStr;
+      }
+      bairroSearchEl.addEventListener("input", renderBairros);
+      document.querySelectorAll(".city-filter").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          document.querySelectorAll(".city-filter").forEach(function(b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          activeCity = btn.getAttribute("data-city");
+          renderBairros();
+        });
+      });
+      document.querySelectorAll(".taxa-filter").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          document.querySelectorAll(".taxa-filter").forEach(function(b) { b.setAttribute("aria-pressed", "false"); });
+          btn.setAttribute("aria-pressed", "true");
+          activeTaxa = btn.getAttribute("data-taxa");
+          renderBairros();
+        });
+      });
+      renderBairros();
+
+      /* ---------- Abas ---------- */
+      var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+      function activateTab(btn, focus) {
+        tabBtns.forEach(function (b) {
+          var active = b === btn;
+          b.setAttribute("aria-selected", active ? "true" : "false");
+          b.tabIndex = active ? 0 : -1;
+          document.getElementById(b.getAttribute("data-tab")).hidden = !active;
+        });
+        if (focus) btn.focus();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      tabBtns.forEach(function (btn, i) {
+        btn.addEventListener("click", function () { activateTab(btn, false); });
+        btn.addEventListener("keydown", function (e) {
+          var next = null;
+          if (e.key === "ArrowRight") next = tabBtns[(i + 1) % tabBtns.length];
+          else if (e.key === "ArrowLeft") next = tabBtns[(i - 1 + tabBtns.length) % tabBtns.length];
+          if (next) { e.preventDefault(); activateTab(next, true); }
+        });
+      });
+
+      /* ---------- Simulador de entregas do dia ---------- */
+      var simDiaria = 0;
+      var simTurnoLabel = "";
+      var simQty = 1;
+      var simItems = []; // {key, nome, cidade, km, taxa, qty}
+      var simNextId = 1;
+
+      var simSelectEl = document.getElementById("simSelect");
+      var simSearchEl = document.getElementById("simSearch");
+      var simQtyValEl = document.getElementById("simQtyVal");
+      var simListEl = document.getElementById("simList");
+      var simEmptyEl = document.getElementById("simEmpty");
+
+      function simBairrosComTaxa() {
+        return BAIRROS.filter(function (b) { return b.taxa !== null && b.taxa !== undefined; });
+      }
+      function fillSimSelect() {
+        var q = normalizeStr(simSearchEl.value.trim());
+        var list = simBairrosComTaxa().filter(function (b) {
+          return !q || normalizeStr(b.bairro).indexOf(q) !== -1 || normalizeStr(b.cidade).indexOf(q) !== -1;
+        });
+        simSelectEl.innerHTML = "";
+        if (!list.length) {
+          var opt0 = document.createElement("option");
+          opt0.value = "";
+          opt0.textContent = "Nenhum bairro encontrado — tente outro nome";
+          simSelectEl.appendChild(opt0);
+          return;
+        }
+        list.forEach(function (b, idx) {
+          var opt = document.createElement("option");
+          opt.value = String(BAIRROS.indexOf(b));
+          opt.textContent = b.bairro + " — " + b.cidade + " · " + fmtKm(b.distancia_km) + " · " + fmtTaxa(b.taxa);
+          simSelectEl.appendChild(opt);
+          if (idx === 0) simSelectEl.value = opt.value;
+        });
+      }
+      simSearchEl.addEventListener("input", fillSimSelect);
+
+      document.getElementById("simQtyMinus").addEventListener("click", function () {
+        simQty = Math.max(1, simQty - 1);
+        simQtyValEl.textContent = simQty;
+      });
+      document.getElementById("simQtyPlus").addEventListener("click", function () {
+        simQty = Math.min(99, simQty + 1);
+        simQtyValEl.textContent = simQty;
+      });
+
+      function addSimItem(nome, cidade, km, taxa, qty) {
+        var key = nome + "|" + (cidade || "") + "|" + taxa;
+        for (var i = 0; i < simItems.length; i++) {
+          if (simItems[i].key === key) { simItems[i].qty += qty; renderSim(); return; }
+        }
+        simItems.push({ id: simNextId++, key: key, nome: nome, cidade: cidade, km: km, taxa: taxa, qty: qty });
+        renderSim();
+      }
+      document.getElementById("simAdd").addEventListener("click", function () {
+        var v = simSelectEl.value;
+        if (v === "" || v === null) return;
+        var b = BAIRROS[parseInt(v, 10)];
+        if (!b) return;
+        addSimItem(b.bairro, b.cidade, b.distancia_km, b.taxa, simQty);
+        simQty = 1;
+        simQtyValEl.textContent = "1";
+      });
+      document.querySelectorAll("[data-quick-taxa]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var taxa = parseInt(btn.getAttribute("data-quick-taxa"), 10);
+          addSimItem("Entrega avulsa", "", null, taxa, 1);
+        });
+      });
+
+      var simTurnoBtns = document.querySelectorAll("#simTurnos button");
+      function setSimTurno(btn) {
+        simTurnoBtns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+        simDiaria = parseFloat(btn.getAttribute("data-diaria"));
+        simTurnoLabel = btn.getAttribute("data-turno");
+        renderSim();
+      }
+      simTurnoBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () { setSimTurno(btn); });
+      });
+      // Turno inicial conforme o dia de hoje: seg = folga, ter–sex = 13h–18h, sáb/dom = dia inteiro
+      (function initSimTurno() {
+        var dow = new Date().getDay();
+        var target = dow === 1 ? "0" : (dow === 0 || dow === 6) ? "100" : "50";
+        var chosen = null;
+        simTurnoBtns.forEach(function (b) { if (!chosen && b.getAttribute("data-diaria") === target) chosen = b; });
+        if (chosen) setSimTurno(chosen);
+      })();
+
+      document.getElementById("simClear").addEventListener("click", function () {
+        simItems = [];
+        renderSim();
+      });
+
+      function renderSim() {
+        simListEl.innerHTML = "";
+        simEmptyEl.style.display = simItems.length ? "none" : "block";
+        var taxasTotal = 0, totalEntregas = 0, totalKm = 0;
+        var porTaxa = { 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+        simItems.forEach(function (item) {
+          var lineTotal = item.taxa * item.qty;
+          taxasTotal += lineTotal;
+          totalEntregas += item.qty;
+          if (item.km !== null && item.km !== undefined) totalKm += item.km * item.qty;
+          if (porTaxa[item.taxa] !== undefined) porTaxa[item.taxa] += item.qty;
+
+          var row = document.createElement("div");
+          row.className = "sim-row";
+          var meta = item.cidade
+            ? item.cidade + " · " + fmtKm(item.km) + " · " + fmtTaxa(item.taxa) + " por entrega"
+            : fmtTaxa(item.taxa) + " por entrega";
+          row.innerHTML = "<div class='s-main'><div class='s-name'></div><div class='s-meta'></div></div>";
+          row.querySelector(".s-name").textContent = item.nome;
+          row.querySelector(".s-meta").textContent = meta;
+
+          var ctrl = document.createElement("div");
+          ctrl.className = "qty-ctrl";
+          var minus = document.createElement("button");
+          minus.type = "button"; minus.className = "qty-btn"; minus.textContent = "−";
+          minus.setAttribute("aria-label", "Diminuir entregas em " + item.nome);
+          var val = document.createElement("span");
+          val.className = "qty-val"; val.textContent = item.qty;
+          var plus = document.createElement("button");
+          plus.type = "button"; plus.className = "qty-btn"; plus.textContent = "+";
+          plus.setAttribute("aria-label", "Aumentar entregas em " + item.nome);
+          minus.addEventListener("click", function () {
+            item.qty--;
+            if (item.qty <= 0) simItems = simItems.filter(function (x) { return x.id !== item.id; });
+            renderSim();
+          });
+          plus.addEventListener("click", function () { item.qty = Math.min(999, item.qty + 1); renderSim(); });
+          ctrl.appendChild(minus); ctrl.appendChild(val); ctrl.appendChild(plus);
+          row.appendChild(ctrl);
+
+          var tot = document.createElement("div");
+          tot.className = "s-total";
+          tot.textContent = fmt.format(lineTotal);
+          row.appendChild(tot);
+
+          var rm = document.createElement("button");
+          rm.type = "button"; rm.className = "sim-remove"; rm.textContent = "Remover";
+          rm.setAttribute("aria-label", "Remover " + item.nome + " da lista");
+          rm.addEventListener("click", function () {
+            simItems = simItems.filter(function (x) { return x.id !== item.id; });
+            renderSim();
+          });
+          row.appendChild(rm);
+          simListEl.appendChild(row);
+        });
+
+        document.getElementById("simDiariaTotal").textContent = fmt.format(simDiaria);
+        document.getElementById("simDiariaSub").textContent = simTurnoLabel ? "Turno " + simTurnoLabel : "Nenhum turno escolhido";
+        document.getElementById("simTaxasTotal").textContent = fmt.format(taxasTotal);
+        document.getElementById("simTaxasSub").textContent = totalEntregas + (totalEntregas === 1 ? " entrega" : " entregas");
+        document.getElementById("simGrandTotal").textContent = fmt.format(simDiaria + taxasTotal);
+
+        var detailEl = document.getElementById("simDetail");
+        if (totalEntregas > 0) {
+          var media = taxasTotal / totalEntregas;
+          detailEl.innerHTML = "Resumo do dia: <strong>" + totalEntregas + (totalEntregas === 1 ? " entrega" : " entregas") + "</strong> · <strong>" + totalKm.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " km</strong> somados (só ida) · média de <strong>" + fmt.format(media) + "</strong> por entrega. Total: diária de <strong>" + fmt.format(simDiaria) + "</strong> + <strong>" + fmt.format(taxasTotal) + "</strong> em taxas = <strong>" + fmt.format(simDiaria + taxasTotal) + "</strong>.";
+        } else {
+          detailEl.textContent = "Com as entregas lançadas, aqui aparece o resumo do dia: total de entregas, quilômetros somados e a média por entrega.";
+        }
+        var bd = document.getElementById("simBreakdown");
+        var parts = [];
+        [5, 6, 7, 8, 9].forEach(function (t) {
+          if (porTaxa[t] > 0) parts.push("<span><b>" + porTaxa[t] + "×</b> de R$ " + t + ",00 = <b>" + fmt.format(porTaxa[t] * t) + "</b></span>");
+        });
+        bd.innerHTML = parts.length ? "<span style='width:100%'><b>Por faixa de taxa:</b></span>" + parts.join("") : "";
+      }
+      fillSimSelect();
+      renderSim();
+
+      renderWeek();
+      renderCalendar();
+    </script>
+  </body>
+</html>
